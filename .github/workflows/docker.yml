@@ -6,6 +6,25 @@ on:
   workflow_dispatch:
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Smoke test the relay
+        run: |
+          PORT=8099 node server.js &
+          sleep 2
+          curl -fsS http://127.0.0.1:8099/health
+          echo
+          curl -fsS "http://127.0.0.1:8099/fetch?key=sana-7f3k9q2m&url=https%3A%2F%2Fipinfo.io%2Fjson" | head -c 400
+          echo
+          kill %1
+
   build:
     runs-on: ubuntu-latest
     permissions:
